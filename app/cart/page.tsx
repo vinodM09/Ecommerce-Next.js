@@ -136,7 +136,12 @@ export default function CartPage() {
                         <span className="font-medium">Back to shopping</span>
                     </Link>
                     <h1 className="text-3xl md:text-4xl font-bold text-gray-900">Shopping Cart</h1>
-                    <p className="text-gray-600 mt-2">{cart.length} {cart.length === 1 ? 'item' : 'items'} in your cart</p>
+                    <p className="text-gray-600 mt-2">
+                        {(() => {
+                            const totalItems = cart.reduce((total, item) => total + item.quantity, 0);
+                            return `${totalItems} ${totalItems === 1 ? 'item' : 'items'} in your cart`;
+                        })()}
+                    </p>
                 </div>
 
                 {cart.length === 0 ? (

@@ -33,7 +33,7 @@ export async function GET() {
                 email: user.email,
                 role: user.role,
                 createdAt: user.createdAt,
-                cartCount: user.cart.length,
+                cartCount: user.cart.reduce((total: number, item: { quantity: number }) => total + item.quantity, 0),
                 wishlistCount: user.wishlist.length,
             },
         });
