@@ -1,10 +1,10 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import Link from "next/link";
 
-export default function VerifyEmailPage() {
+function VerifyEmailContent() {
     const searchParams = useSearchParams();
     const router = useRouter();
     const [status, setStatus] = useState<"loading" | "success" | "error">("loading");
@@ -106,5 +106,24 @@ export default function VerifyEmailPage() {
                 </div>
             </div>
         </div>
+    );
+}
+
+export default function VerifyEmailPage() {
+    return (
+        <Suspense fallback={
+            <div className="min-h-screen flex items-center justify-center px-4 py-12">
+                <div className="w-full max-w-md">
+                    <div className="glass rounded-3xl p-8 text-center">
+                        <div className="w-16 h-16 mx-auto mb-6 border-4 border-lime-400 border-t-transparent rounded-full animate-spin" />
+                        <h1 className="text-2xl font-bold text-gray-900 mb-2">
+                            Loading...
+                        </h1>
+                    </div>
+                </div>
+            </div>
+        }>
+            <VerifyEmailContent />
+        </Suspense>
     );
 }
