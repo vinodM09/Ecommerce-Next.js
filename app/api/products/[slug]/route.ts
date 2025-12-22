@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import fs from "fs";
 import path from "path";
-import products from "@/data/products";
+import connectDB from "@/lib/db-config";
+import Product from "@/models/Product";
 
 interface Product {
   _id: string;
@@ -25,8 +26,9 @@ export async function GET(
   context: RouteContext
 ): Promise<NextResponse> {
   try {
+    await connectDB();
     const { slug } = await context.params;
-    const product = (products as Product[]).find((p) => p.slug === slug);
+    const product = await Product.findOne({ slug });
 
     if (!product) {
       return NextResponse.json({ error: "Product not found" }, { status: 404 });
@@ -48,28 +50,26 @@ export async function PUT(
   context: RouteContext
 ): Promise<NextResponse> {
   try {
+    await connectDB();
     const { slug } = await context.params;
-    const productIndex = (products as Product[]).findIndex((p) => p.slug === slug);
+    const product = await Product.findOne({ slug });
 
-    if (productIndex === -1) {
+    if (!product) {
       return NextResponse.json({ error: "Product not found" }, { status: 404 });
     }
 
     const form = await request.formData();
-    const current = (products as Product[])[productIndex];
 
-    const name = form.get("name")?.toString() || current.name;
-    const price = parseFloat(form.get("price")?.toString() || String(current.price));
-    const category = form.get("category")?.toString() || current.category;
-    const description = form.get("description")?.toString() || current.description;
-    const inventory = parseInt(form.get("inventory")?.toString() || String(current.inventory));
+    const name = form.get("name")?.toString() || product.name;
+    const price = parseFloat(form.get("price")?.toString() || String(product.price));
+    const category = form.get("category")?.toString() || product.category;
+    const description = form.get("description")?.toString() || product.description;
+    const inventory = parseInt(form.get("inventory")?.toString() || String(product.inventory));
     const newSlug = form.get("slug")?.toString() || name.toLowerCase().replace(/\s+/g, "-");
-    const lastUpdated =
-      form.get("lastUpdated")?.toString() || new Date().toISOString();
 
     // Handle image upload if provided
     const file = form.get("image");
-    let imagePath = current.image;
+    let imagePath = product.image;
 
     if (file && typeof file !== "string") {
       const filename = `${Date.now()}-${(file.name || "upload").replace(/\s+/g, "-")}`;
@@ -85,21 +85,19 @@ export async function PUT(
       imagePath = `/images/${filename}`;
     }
 
-    const updated: Product = {
-      ...current,
-      name,
-      slug: newSlug,
-      description,
-      price,
-      category,
-      inventory,
-      image: imagePath,
-      lastUpdated,
-    };
+    // Update product fields
+    product.name = name;
+    product.slug = newSlug;
+    product.description = description;
+    product.price = price;
+    product.category = category;
+    product.inventory = inventory;
+    product.image = imagePath;
+    product.lastUpdated = new Date();
 
-    (products as Product[])[productIndex] = updated;
+    await product.save();
 
-    return NextResponse.json(updated, { status: 200 });
+    return NextResponse.json(product, { status: 200 });
   } catch (err) {
     console.error("PUT /api/products/[slug] error:", err);
     return NextResponse.json(

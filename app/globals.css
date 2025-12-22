@@ -1,1 +1,251 @@
 @import "tailwindcss";
+
+/* Vibrant Lime-Green Theme with Glassmorphism */
+:root {
+  /* Primary - Vibrant Lime Green */
+  --color-lime: #BFFF00;
+  --color-lime-bright: #B4FF39;
+  --color-lime-dark: #9FE000;
+  --color-lime-light: #D4FF66;
+
+  /* Accent Colors */
+  --color-purple: #8B5CF6;
+  --color-purple-dark: #7C3AED;
+  --color-blue: #3B82F6;
+  --color-violet: #A855F7;
+
+  /* Neutral Colors */
+  --color-black: #0A0A0A;
+  --color-gray-dark: #1F2937;
+  --color-gray: #6B7280;
+  --color-gray-light: #9CA3AF;
+  --color-white: #FFFFFF;
+
+  /* Background Gradients */
+  --bg-gradient-base: linear-gradient(135deg, #8B9D3A 0%, #A8B85C 25%, #6B7D2A 50%, #B4C65E 75%, #7A8D35 100%);
+  --bg-gradient-blur: radial-gradient(circle at 30% 50%, rgba(191, 255, 0, 0.2), transparent 50%),
+    radial-gradient(circle at 70% 50%, rgba(139, 255, 100, 0.15), transparent 50%);
+
+  /* Glassmorphism */
+  --glass-bg: rgba(255, 255, 255, 0.95);
+  --glass-border: rgba(255, 255, 255, 0.3);
+  --glass-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+
+  /* Shadows */
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.08);
+  --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.12);
+  --shadow-lg: 0 8px 32px rgba(0, 0, 0, 0.15);
+  --shadow-xl: 0 12px 48px rgba(0, 0, 0, 0.2);
+
+  /* Border Radius */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+  --radius-2xl: 32px;
+
+  /* Transitions */
+  --transition-fast: 150ms ease-in-out;
+  --transition-base: 250ms ease-in-out;
+  --transition-slow: 350ms ease-in-out;
+}
+
+/* Base styles */
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  font-family: var(--font-geist-sans), -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  background: var(--bg-gradient-base);
+  background-attachment: fixed;
+  color: var(--color-gray-dark);
+  position: relative;
+  min-height: 100vh;
+}
+
+body::before {
+  content: '';
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: var(--bg-gradient-blur);
+  filter: blur(80px);
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* Glassmorphism utility classes */
+.glass {
+  background: var(--glass-bg);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow);
+}
+
+.glass-strong {
+  background: rgba(255, 255, 255, 0.98);
+  backdrop-filter: blur(30px);
+  -webkit-backdrop-filter: blur(30px);
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  box-shadow: var(--shadow-lg);
+}
+
+.glass-light {
+  background: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(15px);
+  -webkit-backdrop-filter: blur(15px);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  box-shadow: var(--shadow-md);
+}
+
+/* Smooth transitions */
+a,
+button,
+input,
+textarea,
+select {
+  transition: all var(--transition-base);
+}
+
+/* Focus styles */
+*:focus-visible {
+  outline: 2px solid var(--color-lime);
+  outline-offset: 2px;
+}
+
+/* Scrollbar styling */
+::-webkit-scrollbar {
+  width: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--color-lime);
+  border-radius: 5px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-lime-dark);
+}
+
+/* Animation utilities */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes scaleIn {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.4s ease-out;
+}
+
+.animate-scale-in {
+  animation: scaleIn 0.3s ease-out;
+}
+
+/* Hover effects */
+.hover-lift {
+  transition: transform var(--transition-base), box-shadow var(--transition-base);
+}
+
+.hover-lift:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-xl);
+}
+
+/* Lime accent utilities */
+.lime-accent {
+  color: var(--color-lime-dark);
+}
+
+.lime-bg {
+  background-color: var(--color-lime);
+  color: var(--color-black);
+}
+
+.lime-border {
+  border-color: var(--color-lime);
+}
+
+/* Button base styles */
+.btn-lime {
+  background: var(--color-lime);
+  color: var(--color-black);
+  font-weight: 600;
+  padding: 0.75rem 1.5rem;
+  border-radius: var(--radius-lg);
+  border: none;
+  cursor: pointer;
+  transition: all var(--transition-base);
+  box-shadow: var(--shadow-sm);
+}
+
+.btn-lime:hover {
+  background: var(--color-lime-bright);
+  box-shadow: var(--shadow-md);
+  transform: translateY(-2px);
+}
+
+.btn-lime:disabled {
+  background: var(--color-gray-light);
+  color: var(--color-gray);
+  cursor: not-allowed;
+  opacity: 0.6;
+  transform: none;
+  box-shadow: none;
+}
+
+.btn-dark {
+  background: var(--color-black);
+  color: var(--color-white);
+  font-weight: 600;
+  padding: 0.75rem 1.5rem;
+  border-radius: var(--radius-lg);
+  border: none;
+  cursor: pointer;
+  transition: all var(--transition-base);
+  box-shadow: var(--shadow-sm);
+}
+
+.btn-dark:hover {
+  background: var(--color-gray-dark);
+  box-shadow: var(--shadow-md);
+  transform: translateY(-2px);
+}
+
+.btn-dark:disabled {
+  background: var(--color-gray);
+  cursor: not-allowed;
+  opacity: 0.6;
+  transform: none;
+  box-shadow: none;
+}

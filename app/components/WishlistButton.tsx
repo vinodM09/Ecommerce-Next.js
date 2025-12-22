@@ -1,27 +1,108 @@
-"use client"
+"use client";
 
-import { useState } from "react"
-import { Heart } from "lucide-react"
+import { useState, useEffect } from "react";
+import { Heart } from "lucide-react";
 
-export default function WishlistButton({ productId }: { productId: number }) {
-  const [isWishlisted, setIsWishlisted] = useState(false)
+interface WishlistButtonProps {
+  productId: string;
+}
 
-  const toggleWishlist = () => {
-    setIsWishlisted((prev) => !prev)
-    console.log(`Product ${productId} ${!isWishlisted ? "added to" : "removed from"} wishlist`)
-  }
+export default function WishlistButton({ productId }: WishlistButtonProps) {
+  const [isWishlisted, setIsWishlisted] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  // Check if product is in wishlist on mount
+  useEffect(() => {
+    checkWishlistStatus();
+  }, [productId]);
+
+  const checkWishlistStatus = async () => {
+    try {
+      const res = await fetch("/api/user/wishlist");
+      if (res.ok) {
+        const data = await res.json();
+        const isInWishlist = data.wishlist?.some(
+          (item: any) => item._id === productId || item === productId
+        );
+        setIsWishlisted(isInWishlist);
+      }
+    } catch (err) {
+      // Silently fail - user might not be logged in
+      console.error("Failed to check wishlist status:", err);
+    }
+  };
+
+  const toggleWishlist = async () => {
+    setError(null);
+    setIsLoading(true);
+
+    try {
+      if (isWishlisted) {
+        // Remove from wishlist
+        const res = await fetch(
+          `/api/user/wishlist?productId=${productId}`,
+          {
+            method: "DELETE",
+          }
+        );
+
+        if (!res.ok) {
+          const data = await res.json();
+          throw new Error(data.error || "Failed to remove from wishlist");
+        }
+
+        setIsWishlisted(false);
+      } else {
+        // Add to wishlist
+        const res = await fetch("/api/user/wishlist", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ productId }),
+        });
+
+        if (!res.ok) {
+          const data = await res.json();
+          throw new Error(data.error || "Failed to add to wishlist");
+        }
+
+        setIsWishlisted(true);
+      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Something went wrong");
+      console.error("Wishlist error:", err);
+    } finally {
+      setIsLoading(false);
+    }
+  };
 
   return (
-    <button
-      onClick={toggleWishlist}
-      className={`flex items-center gap-1 px-3 py-1 rounded-full border ${
-        isWishlisted ? "bg-red-100 border-red-400" : "bg-white border-gray-300"
-      }`}
-    >
-      <Heart
-        className={`w-5 h-5 ${isWishlisted ? "fill-red-500 stroke-red-500" : "stroke-gray-500"}`}
-      />
-      <span className="text-sm">{isWishlisted ? "Wishlisted" : "Add to Wishlist"}</span>
-    </button>
-  )
+    <div>
+      <button
+        onClick={toggleWishlist}
+        disabled={isLoading}
+        className={`flex items-center justify-center gap-2 w-full px-4 py-3 rounded-xl font-semibold transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed ${isWishlisted
+            ? "bg-lime-400 text-black shadow-md hover:bg-lime-500"
+            : "bg-gray-100 text-gray-900 hover:bg-gray-200"
+          }`}
+      >
+        <Heart
+          className={`w-5 h-5 transition-all duration-200 ${isWishlisted ? "fill-black stroke-black" : "stroke-gray-700"
+            }`}
+        />
+        <span>
+          {isLoading
+            ? isWishlisted
+              ? "Removing..."
+              : "Adding..."
+            : isWishlisted
+              ? "Wishlisted"
+              : "Add to Wishlist"}
+        </span>
+      </button>
+      {error && (
+        <p className="text-red-600 text-sm mt-2 text-center">{error}</p>
+      )}
+    </div>
+  );
 }

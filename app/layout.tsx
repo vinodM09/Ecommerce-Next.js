@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Geist, Geist_Mono, Dancing_Script } from "next/font/google";
 import "./globals.css";
 import Header from "./components/Header";
 import Footer from "./components/Footer";
+import { SnackbarProvider } from "./components/SnackbarProvider";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -14,9 +15,18 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+const dancingScript = Dancing_Script({
+  weight: ["400", "500", "600"],
+  variable: "--font-dancing-script",
+  subsets: ["latin"],
+});
+
 export const metadata: Metadata = {
-  title: "Assignment",
-  description: "Created by Vinod Mali.",
+  title: "Cartiqo",
+  description: "Created by Vinod Mali",
+  icons: {
+    icon: "/images/favicon_shop.png",
+  },
 };
 
 export default function RootLayout({
@@ -26,19 +36,28 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
+      <head>
+        <link rel="icon" href="/images/favicon_shop.png" type="image/png" />
+      </head>
       <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased bg-gray-50 text-gray-900`}
+        className={`${geistSans.variable} ${geistMono.variable} ${dancingScript.variable} antialiased`}
       >
-        {/* Header */}
-        <Header />
+        <SnackbarProvider>
+          {/* Header - needs higher z-index for sticky behavior */}
+          <div className="relative z-50">
+            <Header />
+          </div>
 
-        {/* Main content */}
-        <main className="min-h-[80vh] md:max-w-6xl mx-auto w-full py-6 px-4 flex justify-center">
-          {children}
-        </main>
+          {/* Main content - positioned relative for z-index context */}
+          <div className="relative z-10">
+            {children}
+          </div>
 
-        {/* Footer */}
-        <Footer />
+          {/* Footer - lower z-index */}
+          <div className="relative z-10">
+            <Footer />
+          </div>
+        </SnackbarProvider>
       </body>
     </html>
   );
