@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import fs from "fs";
 import path from "path";
-import products from "@/data/products";
+import connectDB from "@/lib/db-config";
+import Product from "@/models/Product";
 
 interface Product {
   _id: string;
@@ -17,7 +18,17 @@ interface Product {
 
 // GET all products
 export async function GET() {
-  return NextResponse.json(products, { status: 200 });
+  try {
+    await connectDB();
+    const products = await Product.find({}).sort({ createdAt: -1 });
+    return NextResponse.json(products, { status: 200 });
+  } catch (error) {
+    console.error("GET /api/products error:", error);
+    return NextResponse.json(
+      { error: "Failed to fetch products" },
+      { status: 500 }
+    );
+  }
 }
 
 // POST create new product
@@ -57,9 +68,8 @@ export async function POST(request: Request) {
       imagePath = `/images/${filename}`;
     }
 
-    // Create a new product that matches your data/products structure
-    const newProduct: Product = {
-      _id: String(products.length + 1),
+    // Create a new product document for MongoDB
+    const newProduct = new Product({
       name,
       slug,
       description,
@@ -67,11 +77,13 @@ export async function POST(request: Request) {
       category,
       inventory,
       image: imagePath || "/images/default.png",
-      lastUpdated,
-    };
+      lastUpdated: new Date(),
+      createdAt: new Date(),
+    });
 
-    // Add to array
-    products.push(newProduct);
+    // Save to MongoDB
+    await connectDB();
+    await newProduct.save();
 
     return NextResponse.json(newProduct, { status: 201 });
   } catch (err) {

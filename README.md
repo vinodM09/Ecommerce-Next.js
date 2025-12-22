@@ -1,68 +1,169 @@
-Name: Vinod Mali
-Submission Date: 31 Oct 2025
+# Cartiqo - Modern E-Commerce Platform
 
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+A fully functional full-stack e-commerce web application built with Next.js 16, featuring product management, real-time analytics, and a premium glassmorphism UI with lime-green accents.
 
-## Getting Started
+**Live Demo:** [https://ecommerce-next-js-black.vercel.app/](https://ecommerce-next-js-black.vercel.app/)
 
-First, run the development server:
+**Created:** October 2025  
+**Last Updated:** December 23, 2025  
+**Current Version:** 2.0.0  
+**Developer:** Vinod Mali
 
+---
+
+## Features
+
+### Demo Account
+**Email:** `usethistologin@gmail.com`  
+**Password:** `usethispassword`
+
+Use this account to explore all features including the admin panel. While you can create your own account, the demo account provides immediate access to test the complete application.
+
+### Main Features
+- Product browsing with search, filtering, and pagination
+- User authentication with JWT (signup, login, email verification, password reset)
+- Admin panel for product management (CRUD operations, inventory tracking)
+- Real-time analytics dashboard with charts
+- Responsive design with glassmorphism UI
+- MongoDB database integration
+- Professional email notifications via Resend
+
+---
+
+## Tech Stack
+
+**Frontend:** Next.js 16, React 19, TypeScript, Tailwind CSS 4  
+**Backend:** Next.js API Routes, MongoDB, Mongoose  
+**Authentication:** JWT with jose, bcryptjs  
+**Email:** Resend  
+**Charts:** Recharts  
+**Deployment:** Vercel
+
+---
+
+## Architecture
+
+Different pages use optimized rendering strategies:
+
+- **Home (`/`)** - SSG + Client interactivity for search/filtering
+- **Product Pages (`/products/[slug]`)** - SSG + ISR (60s revalidation)
+- **Recommendations (`/recommendations`)** - SSR + Client components
+- **Dashboard (`/dashboard`)** - CSR for real-time analytics
+- **Admin (`/admin`)** - CSR for interactive CRUD operations
+
+---
+
+## Setup Instructions
+
+### Prerequisites
+- Node.js 18+
+- MongoDB (local or Atlas)
+- Resend account
+
+### Installation
+
+1. Clone the repository
+   ```bash
+   git clone https://github.com/vinodmali/Ecommerce-Next.js.git
+   cd Shopping
+   ```
+
+2. Install dependencies
+   ```bash
+   npm install
+   ```
+
+3. Create `.env.local` file
+   ```env
+   NEXT_PUBLIC_BASE_URL=http://localhost:3000
+   MONGODB_URI=mongodb://localhost:27017/ecommerce
+   JWT_SECRET=your_super_secret_jwt_key_here
+   ADMIN_USER=admin
+   ADMIN_PASS=your_secure_password
+   RESEND_API_KEY=your_resend_api_key
+   NEXT_PUBLIC_CONTACT_EMAIL=contact@yourdomain.com
+   
+   # Optional: Required only for running migration scripts
+   # MIGRATION_SECRET=your_migration_secret_key
+   ```
+
+4. Run development server
+   ```bash
+   npm run dev
+   ```
+
+5. Open [http://localhost:3000](http://localhost:3000)
+
+### Production Build
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm run build
+npm run start
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+---
 
-## More
+## Environment Variables
 
-See the code and live website using following resources:
+| Variable | Description | Required |
+|----------|-------------|----------|
+| `NEXT_PUBLIC_BASE_URL` | Application base URL | Yes |
+| `MONGODB_URI` | MongoDB connection string | Yes |
+| `JWT_SECRET` | Secret key for JWT signing | Yes |
+| `ADMIN_USER` | Admin panel username | Yes |
+| `ADMIN_PASS` | Admin panel password | Yes |
+| `RESEND_API_KEY` | Resend API key for emails | Yes |
+| `NEXT_PUBLIC_CONTACT_EMAIL` | Contact email address | No |
+| `MIGRATION_SECRET` | Secret key for migration scripts (dev only) | No |
 
-You can check out [Github Repository]() - your feedback and contributions are welcome!
+---
 
-## Project Live Link (Vercel)
-https://ecommerce-next-js-black.vercel.app/
+## Authentication & Sessions
 
-## Explaination
-This e-commerce project utilizes a Next.js (App Router) architecture with React Server Components (RSC) and Client Components. Pages are designed with specific rendering strategies (SSR, SSG/ISR, or CSR) based on their functionality, interactivity, and data needs.
+- **Technology:** JWT stored in HTTP-only cookies
+- **Session Duration:** 7 days
+- **Password Hashing:** bcryptjs with 10 salt rounds
+- **Email Verification:** Required before login
+- **Password Reset:** Token-based with 1-hour expiry
 
-I used a mock database (data/products.ts) to list the products using the given product schema and the frontend interacts through Next.js API routes (/api/products) for product management.
+### Protected Routes
+- `/dashboard` - User authentication required
+- `/admin` - Admin credentials required
+- `/profile` - User authentication required
 
-## PAGES
+---
 
-/ (Home) Page  – Hybrid: SSG + Client Interactivity
-because Home pages need fast load + SEO (SSG) while maintaining interactivity (CSR filtering).
+## Deployment
 
-/dashboard Page – Client-Side Rendering (CSR)
-because CSR allows dynamic and live visual updates, which wouldn’t be possible with static rendering.
-This is appropriate for admin or analytical dashboards, where SEO isn’t required but realtime UX is important.
+### Vercel
 
-/admin Page – Client-side rendering (CSR)
-because Admin panels need maximum flexibility, instant feedback, and interactive forms. CSR provides that control.
-*Admin page is password protected, use username as "user" and password as "pass" to see the page.
+1. Push to GitHub
+2. Import project to Vercel
+3. Add environment variables in Vercel dashboard
+4. Deploy
 
-/products/[slug] Page – Static Site Generation (SSG) + ISR
-because Users get instant loads from CDN-cached pages while backend revalidation ensures the data stays updated without full rebuilds.
+### MongoDB Atlas
 
-/recommendations Page – React Server Components (SSR)
-because Server rendering is ideal for static or read-only pages where SEO and initial performance matter.
-Client interactivity is isolated to specific components using "use client".
+1. Create cluster at [mongodb.com/atlas](https://www.mongodb.com/atlas)
+2. Whitelist IPs (0.0.0.0/0 for all)
+3. Copy connection string to `MONGODB_URI`
 
-## DATABASE SETUP
-No db setup is needed, used mock data.
+---
 
-## REQUIREMENTS
-Create a .env.local file and add
-NEXT_PUBLIC_BASE_URL="http://localhost:3000"
-ADMIN_USER=user
-ADMIN_PASS=pass
+## Performance Optimizations
 
-## API STRUCTURE
-	•	/api/products → GET all, POST new
-	•	/api/products/[slug] → GET single product
-	•	ProductSchema includes fields: name, slug, description, price, category, inventory, image, lastUpdated.
+- Static generation with ISR for product pages
+- Next.js automatic image optimization
+- Route-based code splitting
+- Database query optimization with Mongoose lean()
+- Tailwind CSS for minimal CSS bundle
+- CDN caching via Vercel
+
+---
+
+## License
+
+Created by Vinod Mali as a demonstration of modern web development practices.
+
+---
+
+**Built with passion using Next.js, React, and modern web technologies.**

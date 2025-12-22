@@ -5,8 +5,8 @@ const ProductSchema = new mongoose.Schema({
     type: String,
     required: true
   },
-  slug: { 
-    type: String, 
+  slug: {
+    type: String,
     unique: true
   },
   description: {
@@ -21,8 +21,15 @@ const ProductSchema = new mongoose.Schema({
   inventory: {
     type: Number,
   },
-  lastUpdated: { 
-    type: Date, 
+  image: {
+    type: String,
+  },
+  lastUpdated: {
+    type: Date,
+    default: Date.now
+  },
+  createdAt: {
+    type: Date,
     default: Date.now
   },
 });
