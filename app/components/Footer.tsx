@@ -40,11 +40,11 @@ export default function Footer() {
             <div className="md:hidden flex items-center justify-center gap-2 text-xs text-gray-400">
               <span>© {yearDisplay}</span>
               <span>•</span>
-              <span>v2.0.0</span>
+              <span>v2.0.1</span>
             </div>
 
             {/* Desktop: Version only */}
-            <p className="hidden md:block text-xs text-gray-400">v2.0.0</p>
+            <p className="hidden md:block text-xs text-gray-400">v2.0.1</p>
           </div>
         </div>
       </div>

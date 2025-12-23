@@ -59,7 +59,7 @@ export default function LoginPage() {
                     {/* Demo Account Note */}
                     <div className="px-4 py-3 rounded-xl bg-lime-50 border-2 border-lime-400 mb-6">
                         <p className="text-sm text-gray-700">
-                            <strong className="text-lime-700">Demo Account:</strong> While you can create your own account, use the pre-filled credentials below to explore all website features including the admin panel.
+                            <strong className="text-lime-700">Demo Account:</strong> Use the pre-filled credentials below for full access, including the admin panel. Custom accounts have limited user access.
                         </p>
                     </div>
 

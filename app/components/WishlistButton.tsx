@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { Heart } from "lucide-react";
+import { useSnackbar } from "./SnackbarProvider";
 
 interface WishlistButtonProps {
   productId: string;
@@ -10,7 +11,7 @@ interface WishlistButtonProps {
 export default function WishlistButton({ productId }: WishlistButtonProps) {
   const [isWishlisted, setIsWishlisted] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const { showSnackbar } = useSnackbar();
 
   // Check if product is in wishlist on mount
   useEffect(() => {
@@ -34,7 +35,6 @@ export default function WishlistButton({ productId }: WishlistButtonProps) {
   };
 
   const toggleWishlist = async () => {
-    setError(null);
     setIsLoading(true);
 
     try {
@@ -47,12 +47,19 @@ export default function WishlistButton({ productId }: WishlistButtonProps) {
           }
         );
 
+        if (res.status === 401) {
+          showSnackbar("Please login to manage your wishlist", "warning");
+          setIsLoading(false);
+          return;
+        }
+
         if (!res.ok) {
           const data = await res.json();
           throw new Error(data.error || "Failed to remove from wishlist");
         }
 
         setIsWishlisted(false);
+        showSnackbar("Removed from wishlist", "success");
       } else {
         // Add to wishlist
         const res = await fetch("/api/user/wishlist", {
@@ -61,15 +68,23 @@ export default function WishlistButton({ productId }: WishlistButtonProps) {
           body: JSON.stringify({ productId }),
         });
 
+        if (res.status === 401) {
+          showSnackbar("Please login to add items to wishlist", "warning");
+          setIsLoading(false);
+          return;
+        }
+
         if (!res.ok) {
           const data = await res.json();
           throw new Error(data.error || "Failed to add to wishlist");
         }
 
         setIsWishlisted(true);
+        showSnackbar("Added to wishlist", "success");
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Something went wrong");
+      const errorMessage = err instanceof Error ? err.message : "Something went wrong";
+      showSnackbar(errorMessage, "error");
       console.error("Wishlist error:", err);
     } finally {
       setIsLoading(false);
@@ -77,32 +92,27 @@ export default function WishlistButton({ productId }: WishlistButtonProps) {
   };
 
   return (
-    <div>
-      <button
-        onClick={toggleWishlist}
-        disabled={isLoading}
-        className={`flex items-center justify-center gap-2 w-full px-4 py-3 rounded-xl font-semibold transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed ${isWishlisted
-            ? "bg-lime-400 text-black shadow-md hover:bg-lime-500"
-            : "bg-gray-100 text-gray-900 hover:bg-gray-200"
+    <button
+      onClick={toggleWishlist}
+      disabled={isLoading}
+      className={`flex items-center justify-center gap-2 w-full px-4 py-3 rounded-xl font-semibold transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed ${isWishlisted
+        ? "bg-lime-400 text-black shadow-md hover:bg-lime-500"
+        : "bg-gray-100 text-gray-900 hover:bg-gray-200"
+        }`}
+    >
+      <Heart
+        className={`w-5 h-5 transition-all duration-200 ${isWishlisted ? "fill-black stroke-black" : "stroke-gray-700"
           }`}
-      >
-        <Heart
-          className={`w-5 h-5 transition-all duration-200 ${isWishlisted ? "fill-black stroke-black" : "stroke-gray-700"
-            }`}
-        />
-        <span>
-          {isLoading
-            ? isWishlisted
-              ? "Removing..."
-              : "Adding..."
-            : isWishlisted
-              ? "Wishlisted"
-              : "Add to Wishlist"}
-        </span>
-      </button>
-      {error && (
-        <p className="text-red-600 text-sm mt-2 text-center">{error}</p>
-      )}
-    </div>
+      />
+      <span>
+        {isLoading
+          ? isWishlisted
+            ? "Removing..."
+            : "Adding..."
+          : isWishlisted
+            ? "Wishlisted"
+            : "Add to Wishlist"}
+      </span>
+    </button>
   );
 }
