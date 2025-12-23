@@ -34,6 +34,7 @@ export default function CartPage() {
             const res = await fetch("/api/user/cart");
 
             if (res.status === 401) {
+                showSnackbar("Please login to view your cart", "warning");
                 router.push("/login");
                 return;
             }

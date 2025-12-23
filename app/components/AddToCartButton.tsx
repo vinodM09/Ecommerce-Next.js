@@ -26,6 +26,12 @@ export default function AddToCartButton({
                 body: JSON.stringify({ productId, quantity: 1 }),
             });
 
+            if (res.status === 401) {
+                showSnackbar("Please login to add items to cart", "warning");
+                setIsLoading(false);
+                return;
+            }
+
             if (!res.ok) {
                 const data = await res.json();
                 throw new Error(data.error || "Failed to add to cart");
